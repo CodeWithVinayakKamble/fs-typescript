@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
-import diagnosisRouter from "./src/routes/diagnoses.ts";
-import patientRouter from "./src/routes/patients.ts";
+import diagnosisRouter from "./routes/diagnoses.ts";
+import patientRouter from "./routes/patients.ts";
 
 const app = express();
 const PORT = 3001;
