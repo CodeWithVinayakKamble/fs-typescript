@@ -1,10 +1,19 @@
+// ================================ //
+
+export const Gender = {
+  Male: "male",
+  Female: "female",
+  Other: "other",
+} as const;
+
+export type Gender = (typeof Gender)[keyof typeof Gender];
+
+// ================================ //
 export interface Diagnosis {
   code: string;
   name: string;
   latin?: string;
 }
-
-type Gender = "male" | "female" | "other";
 
 export interface Patient {
   id: string;
@@ -15,6 +24,6 @@ export interface Patient {
   occupation: string;
 }
 
+// ================================ //
 export type NonSensitivePatient = Omit<Patient, "ssn">;
-
 export type NewPatient = Omit<Patient, "id">;
