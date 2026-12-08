@@ -1,22 +1,8 @@
-interface CoursePart {
-  name: string;
-  exerciseCount: number;
-}
-
-interface ContentProps {
-  courseParts: CoursePart[];
-}
+import type { ContentProps } from "../types";
+import Part from "./Part";
 
 const Content = ({ courseParts }: ContentProps) => {
-  return (
-    <div>
-      {courseParts.map((course) => (
-        <p key={course.name}>
-          {course.name} {course.exerciseCount}
-        </p>
-      ))}
-    </div>
-  );
+  return courseParts.map((part) => <Part key={part.name} part={part} />);
 };
 
 export default Content;
