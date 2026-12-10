@@ -1,5 +1,21 @@
-export type Weather = "sunny" | "windy" | "cloudy" | "rainy" | "stormy";
-export type Visibility = "good" | "poor" | "ok" | "great";
+export const Weather = {
+  Sunny: "sunny",
+  Windy: "windy",
+  Cloudy: "cloudy",
+  Rainy: "rainy",
+  Stormy: "stormy",
+} as const;
+
+export type Weather = (typeof Weather)[keyof typeof Weather];
+
+export const Visibility = {
+  Good: "good",
+  Poor: "poor",
+  Ok: "ok",
+  Great: "great",
+} as const;
+
+export type Visibility = (typeof Visibility)[keyof typeof Visibility];
 
 export interface DiaryEntry {
   id: number;

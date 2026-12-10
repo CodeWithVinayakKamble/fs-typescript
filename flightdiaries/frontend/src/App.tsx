@@ -1,19 +1,18 @@
 import React, { useState, useEffect } from "react";
 import type {
   NonSensitiveDiaryEntry,
-  Visibility,
-  Weather,
   Notification,
   ValidationError,
 } from "./types";
+import { Visibility, Weather } from "./types";
 import diaryService from "./services/diaries";
 import axios from "axios";
 
 const App = () => {
   const [diaries, setDiaries] = useState<NonSensitiveDiaryEntry[]>([]);
   const [date, setDate] = useState<string>("");
-  const [visibility, setVisibility] = useState<string>("");
-  const [weather, setWeather] = useState<string>("");
+  const [visibility, setVisibility] = useState<Visibility | "">("");
+  const [weather, setWeather] = useState<Weather | "">("");
   const [comment, setComment] = useState<string>("");
   const [notification, setNotification] = useState<string | null>(null);
 
@@ -32,10 +31,14 @@ const App = () => {
 
   const newDiaryEntry = async (event: React.SyntheticEvent) => {
     event.preventDefault();
+    if (!visibility || !weather) {
+      notify("Please select both visibility and weather");
+      return;
+    }
     const newEntryObject = {
       date,
-      visibility: visibility as Visibility,
-      weather: weather as Weather,
+      visibility,
+      weather,
       comment,
     };
     try {
@@ -73,31 +76,43 @@ const App = () => {
           <label>
             date
             <input
-              type="text"
+              type="date"
               value={date}
               onChange={({ target }) => setDate(target.value)}
             />
           </label>
         </div>
+
         <div>
-          <label>
-            visibility
-            <input
-              type="text"
-              value={visibility}
-              onChange={({ target }) => setVisibility(target.value)}
-            />
-          </label>
+          visibility{"  "}
+          {Object.values(Visibility).map((v) => (
+            <label key={v}>
+              <input
+                type="radio"
+                name="visibility"
+                value={v}
+                checked={visibility === v}
+                onChange={() => setVisibility(v)}
+              />
+              {v}
+            </label>
+          ))}
         </div>
+
         <div>
-          <label>
-            weather
-            <input
-              type="text"
-              value={weather}
-              onChange={({ target }) => setWeather(target.value)}
-            />
-          </label>
+          weather{" "}
+          {Object.values(Weather).map((w) => (
+            <label key={w}>
+              <input
+                type="radio"
+                name="weather"
+                value={w}
+                checked={weather === w}
+                onChange={() => setWeather(w)}
+              />
+              {w}
+            </label>
+          ))}
         </div>
         <div>
           <label>
@@ -117,9 +132,9 @@ const App = () => {
       <div>
         {diaries.map((entry) => (
           <div key={entry.id}>
-            <strong>{entry.date}</strong>
-            <p>visibility : {entry.visibility}</p>
-            <p>weather : {entry.weather}</p>
+            <h3>{entry.date}</h3>
+            <div>visibility : {entry.visibility}</div>
+            <div>weather : {entry.weather}</div>
           </div>
         ))}
       </div>
