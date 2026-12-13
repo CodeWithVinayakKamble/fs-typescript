@@ -16,10 +16,16 @@ const addPatient = (entry: NewPatient): Patient => {
   const newPatient = {
     id: uuid(),
     ...entry,
+    entries: [],
   };
 
   patientData.push(newPatient);
   return newPatient;
 };
 
-export default { getNonSensitiveEntries , addPatient};
+const getPatientById = (id: string): Patient | undefined => {
+  const patient = patientData.find((p) => p.id === id);
+  return patient;
+};
+
+export default { getNonSensitiveEntries, addPatient, getPatientById };

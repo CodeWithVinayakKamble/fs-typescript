@@ -13,6 +13,16 @@ router.get("/", (_req, res: Response<NonSensitivePatient[]>) => {
   res.send(patients);
 });
 
+router.get("/:id", (req, res) => {
+  const id = req.params.id;
+  const patient = patientService.getPatientById(id);
+  if (patient) {
+    return res.json(patient);
+  } else {
+    return res.json(404);
+  }
+});
+
 const newPatientParser = (req: Request, _res: Response, next: NextFunction) => {
   try {
     NewPatientSchema.parse(req.body);
