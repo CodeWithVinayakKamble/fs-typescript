@@ -26,6 +26,7 @@ const PatientPage = () => {
       <div>ssn: {patient.ssn}</div>
       <div>occupation: {patient.occupation}</div>
       <div>date of birth: {patient.dateOfBirth}</div>
+      <div>gender: {patient.gender}</div>
     </div>
   );
 };
