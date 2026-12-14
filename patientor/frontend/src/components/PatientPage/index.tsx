@@ -27,6 +27,23 @@ const PatientPage = () => {
       <div>occupation: {patient.occupation}</div>
       <div>date of birth: {patient.dateOfBirth}</div>
       <div>gender: {patient.gender}</div>
+      <h3>entries</h3>
+      <div>
+        {patient.entries?.map((entry) => (
+          <div key={entry.id}>
+            <div>
+              {entry.date} {entry.description}
+            </div>
+            {entry.diagnosisCodes && (
+              <ul>
+                {entry.diagnosisCodes?.map((code) => (
+                  <li key={code}>{code}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
