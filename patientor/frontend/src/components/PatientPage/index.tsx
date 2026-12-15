@@ -125,6 +125,7 @@ const PatientPage = ({ diagnoses }: Props) => {
             setShowForm(false);
             setError(null);
           }}
+          diagnoses={diagnoses}
         />
       ) : (
         <Button variant="contained" onClick={() => setShowForm(true)}>

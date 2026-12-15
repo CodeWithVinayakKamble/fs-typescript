@@ -1,5 +1,6 @@
 import { useState, SyntheticEvent } from "react";
-import type { Entry, EntryWithoutId, HealthCheckRating } from "../../types";
+import type { Diagnosis, Entry, EntryWithoutId } from "../../types";
+import { HealthCheckRating } from "../../types";
 import {
   TextField,
   Grid,
@@ -9,6 +10,8 @@ import {
   MenuItem,
   InputLabel,
   FormControl,
+  Box,
+  Chip,
 } from "@mui/material";
 
 import { assertNever } from "../../utils";
@@ -16,14 +19,19 @@ import { assertNever } from "../../utils";
 interface Props {
   onCancel: () => void;
   onSubmit: (values: EntryWithoutId) => void;
+  diagnoses: Diagnosis[];
 }
 
-const AddEntryForm = ({ onCancel, onSubmit }: Props) => {
+const AddEntryForm = ({ onCancel, onSubmit, diagnoses }: Props) => {
   const [date, setDate] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [specialist, setSpecialist] = useState<string>("");
-  const [healthCheckRating, setHealthCheckRating] = useState<string>("");
-  const [diagnosisCodes, setDiagnosisCodes] = useState<string>("");
+  const [healthCheckRating, setHealthCheckRating] = useState<HealthCheckRating>(
+    HealthCheckRating.Healthy,
+  );
+  const [diagnosisCodes, setDiagnosisCodes] = useState<
+    Array<Diagnosis["code"]>
+  >([]);
   const [entryType, setEntryType] = useState<Entry["type"]>("HealthCheck");
   const [dischargeDate, setDischargeDate] = useState<string>("");
   const [dischargeCriteria, setDischargeCriteria] = useState<string>("");
@@ -35,12 +43,7 @@ const AddEntryForm = ({ onCancel, onSubmit }: Props) => {
     date,
     description,
     specialist,
-    diagnosisCodes: diagnosisCodes
-      ? diagnosisCodes
-          .split(",")
-          .map((c) => c.trim())
-          .filter(Boolean)
-      : undefined,
+    diagnosisCodes: diagnosisCodes.length > 0 ? diagnosisCodes : undefined,
   };
 
   const addEntry = (event: SyntheticEvent) => {
@@ -51,9 +54,7 @@ const AddEntryForm = ({ onCancel, onSubmit }: Props) => {
         return onSubmit({
           ...baseEntry,
           type: "HealthCheck",
-          healthCheckRating: (healthCheckRating === ""
-            ? NaN
-            : Number(healthCheckRating)) as HealthCheckRating,
+          healthCheckRating,
         });
 
       case "Hospital":
@@ -95,6 +96,25 @@ const AddEntryForm = ({ onCancel, onSubmit }: Props) => {
     if (selected) setEntryType(selected.value);
   };
 
+  const healthCheckOptions: Array<{ value: HealthCheckRating; label: string }> =
+    [
+      { value: HealthCheckRating.Healthy, label: "0 — Healthy" },
+      { value: HealthCheckRating.LowRisk, label: "1 — Low Risk" },
+      { value: HealthCheckRating.HighRisk, label: "2 — High Risk" },
+      { value: HealthCheckRating.CriticalRisk, label: "3 — Critical Risk" },
+    ];
+
+  const onHealthCheckChange = (event: SelectChangeEvent<number>) => {
+    const value = Number(event.target.value);
+    const selected = healthCheckOptions.find((o) => o.value === value);
+    if (selected) setHealthCheckRating(selected.value);
+  };
+
+  const onDiagnosisChange = (event: SelectChangeEvent<string[]>) => {
+    const value = event.target.value;
+    setDiagnosisCodes(typeof value === "string" ? value.split(",") : value);
+  };
+
   return (
     <div>
       <h2>New Entry</h2>
@@ -116,6 +136,8 @@ const AddEntryForm = ({ onCancel, onSubmit }: Props) => {
         </FormControl>
         <TextField
           label="Date"
+          type="date"
+          slotProps={{ inputLabel: { shrink: true } }}
           fullWidth
           value={date}
           onChange={({ target }) => setDate(target.value)}
@@ -132,23 +154,59 @@ const AddEntryForm = ({ onCancel, onSubmit }: Props) => {
           value={specialist}
           onChange={({ target }) => setSpecialist(target.value)}
         />
-        <TextField
-          label="Diagnosis Codes"
-          fullWidth
-          value={diagnosisCodes}
-          onChange={({ target }) => setDiagnosisCodes(target.value)}
-        />
+        <FormControl fullWidth sx={{ marginTop: 2 }}>
+          <InputLabel>Diagnosis codes</InputLabel>
+          <Select
+            multiple
+            label="Diagnosis codes"
+            value={diagnosisCodes}
+            onChange={onDiagnosisChange}
+            renderValue={(selected) => (
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                {selected.map((code) => (
+                  <Chip
+                    key={code}
+                    label={code}
+                    size="small"
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onDelete={() =>
+                      setDiagnosisCodes((prev) =>
+                        prev.filter((c) => c !== code),
+                      )
+                    }
+                  />
+                ))}
+              </Box>
+            )}
+          >
+            {diagnoses.map((d) => (
+              <MenuItem key={d.code} value={d.code}>
+                {d.code} - {d.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
         {entryType === "HealthCheck" && (
-          <TextField
-            label="Health Check Rating (0-3)"
-            fullWidth
-            value={healthCheckRating}
-            onChange={({ target }) => setHealthCheckRating(target.value)}
-          />
+          <FormControl fullWidth sx={{ marginTop: 2 }}>
+            <InputLabel>Health Check Rating</InputLabel>
+            <Select
+              label="Health Check Rating"
+              value={healthCheckRating}
+              onChange={onHealthCheckChange}
+            >
+              {healthCheckOptions.map((o) => (
+                <MenuItem key={o.label} value={o.value}>
+                  {o.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         )}
         {entryType === "Hospital" && (
           <div>
             <TextField
+              type="date"
+              slotProps={{ inputLabel: { shrink: true } }}
               label="Discharge date"
               fullWidth
               value={dischargeDate}
@@ -171,12 +229,16 @@ const AddEntryForm = ({ onCancel, onSubmit }: Props) => {
               onChange={({ target }) => setEmployerName(target.value)}
             />
             <TextField
+              type="date"
+              slotProps={{ inputLabel: { shrink: true } }}
               label="Sick leave start"
               fullWidth
               value={sickLeaveStartDate}
               onChange={({ target }) => setSickLeaveStartDate(target.value)}
             />
             <TextField
+              type="date"
+              slotProps={{ inputLabel: { shrink: true } }}
               label="Sick leave end"
               fullWidth
               value={sickLeaveEndDate}
