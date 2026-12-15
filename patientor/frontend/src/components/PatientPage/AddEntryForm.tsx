@@ -118,8 +118,12 @@ const AddEntryForm = ({ onCancel, onSubmit, diagnoses }: Props) => {
   return (
     <div>
       <h2>New Entry</h2>
-      <form onSubmit={addEntry}>
-        <FormControl fullWidth sx={{ marginBottom: 2 }}>
+      <Box
+        component="form"
+        onSubmit={addEntry}
+        sx={{ display: "flex", flexDirection: "column", gap: 1 }}
+      >
+        <FormControl fullWidth>
           <InputLabel>Entry type</InputLabel>
           <Select
             label="Entry type"
@@ -154,7 +158,7 @@ const AddEntryForm = ({ onCancel, onSubmit, diagnoses }: Props) => {
           value={specialist}
           onChange={({ target }) => setSpecialist(target.value)}
         />
-        <FormControl fullWidth sx={{ marginTop: 2 }}>
+        <FormControl>
           <InputLabel>Diagnosis codes</InputLabel>
           <Select
             multiple
@@ -187,7 +191,7 @@ const AddEntryForm = ({ onCancel, onSubmit, diagnoses }: Props) => {
           </Select>
         </FormControl>
         {entryType === "HealthCheck" && (
-          <FormControl fullWidth sx={{ marginTop: 2 }}>
+          <FormControl>
             <InputLabel>Health Check Rating</InputLabel>
             <Select
               label="Health Check Rating"
@@ -203,7 +207,7 @@ const AddEntryForm = ({ onCancel, onSubmit, diagnoses }: Props) => {
           </FormControl>
         )}
         {entryType === "Hospital" && (
-          <div>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
             <TextField
               type="date"
               slotProps={{ inputLabel: { shrink: true } }}
@@ -218,10 +222,10 @@ const AddEntryForm = ({ onCancel, onSubmit, diagnoses }: Props) => {
               value={dischargeCriteria}
               onChange={({ target }) => setDischargeCriteria(target.value)}
             />
-          </div>
+          </Box>
         )}
         {entryType === "OccupationalHealthcare" && (
-          <div>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
             <TextField
               label="Employer name"
               fullWidth
@@ -244,9 +248,9 @@ const AddEntryForm = ({ onCancel, onSubmit, diagnoses }: Props) => {
               value={sickLeaveEndDate}
               onChange={({ target }) => setSickLeaveEndDate(target.value)}
             />
-          </div>
+          </Box>
         )}
-        <Grid container justifyContent="space-between" sx={{ marginTop: 2 }}>
+        <Grid container justifyContent="space-between">
           <Grid size="auto">
             <Button
               color="secondary"
@@ -263,7 +267,7 @@ const AddEntryForm = ({ onCancel, onSubmit, diagnoses }: Props) => {
             </Button>
           </Grid>
         </Grid>
-      </form>
+      </Box>
     </div>
   );
 };
